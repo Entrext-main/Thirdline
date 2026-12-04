@@ -11,6 +11,7 @@ js/main.js            interactions, advisors data, match demo, waitlist forms
 assets/hero.mp4       hero background video
 assets/hero-poster.jpg
 assets/advisors/      advisor photos
+assets/logos/         company logos for the "worked and built at" strip
 ```
 
 ## Run locally
@@ -34,8 +35,8 @@ Netlify and Vercel also work: drag the folder in, no settings needed.
 
 ## Things to update before launch
 
-- **Advisors:** edit the `EXPERTS` array at the top of `js/main.js`. Set `u` to each person's real LinkedIn URL, and make sure each person has agreed to appear. Replace the photos in `assets/advisors/` with better ones.
-- **Trusted by:** the company names in `index.html` (search for `class='tr'`) are made-up samples. Replace them with real ones or remove the section.
+- **Advisors:** edit the `EXPERTS` array at the top of `js/main.js`. Each advisor's LinkedIn URL is in `u`. Make sure each person has agreed to appear. Replace the photos in `assets/advisors/` with better ones.
+- **Companies strip:** the logos in `assets/logos/` were cropped from LinkedIn screenshots and are small. Replace them with official logo files for a sharper result, and make sure you are comfortable showing each company.
 - **Waitlist forms:** they currently only show a confirmation message and do not store anything. Connect them to a backend or form service (Formspree, Google Sheets, Airtable, your own API) in the submit handler in `js/main.js`.
 - **Match demo:** the matches are samples. The questions are in the `MQ` array in `js/main.js`.
 - **Hero video:** replace `assets/hero.mp4` and `assets/hero-poster.jpg`. Keep the video short, muted and under a few MB.
