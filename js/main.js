@@ -1,6 +1,7 @@
 var seg=document.querySelector('.seg'),okEl=document.getElementById('ok');
 seg.querySelectorAll('button').forEach(function(b){b.onclick=function(){seg.dataset.v=b.dataset.r;seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',x===b)});document.querySelectorAll('.wf').forEach(function(f){f.classList.toggle('on',f.dataset.r===b.dataset.r)});okEl.textContent=''}});
-document.querySelectorAll('.wf').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();okEl.textContent=f.dataset.r==='f'?'It’s a deal. You’re on the founder waitlist.':'It’s a deal. You’re on the advisor waitlist.';f.reset()})});
+document.querySelectorAll('.wf').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var btn=f.querySelector('button[type=submit]'),data={role:f.dataset.r==='f'?'founder':'advisor'};new FormData(f).forEach(function(v,k){data[k]=v});btn.disabled=true;okEl.className='';okEl.textContent='Saving…';
+fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json().catch(function(){return{}}).then(function(b){if(!r.ok)throw new Error(b.error||'Could not save right now. Please try again.');return b})}).then(function(b){okEl.textContent=b.duplicate?'It’s a deal. You’re already on the list.':(data.role==='founder'?'It’s a deal. You’re on the founder waitlist.':'It’s a deal. You’re on the advisor waitlist.');f.reset()}).catch(function(err){okEl.textContent=err.message||'Could not save right now. Please try again.';okEl.className='err'}).then(function(){btn.disabled=false})})});
 var v=document.getElementById('v'),b=document.getElementById('pp');
 function st(p){b.textContent=p?'▶':'❚❚';b.setAttribute('aria-label',p?'Play background video':'Pause background video')}
 b.addEventListener('click',function(){if(v.paused){v.play();st(false)}else{v.pause();st(true)}});
@@ -14,9 +15,13 @@ var EXPERTS=[
 {n:"Alisha Nanda",r:"General Manager, Global Marketing and Innovation | AI solutions architect",t:"AI strategy",l:"Mumbai, India",img:"assets/advisors/alisha-nanda.jpg",u:"https://www.linkedin.com/in/alishananda08/"},
 {n:"Aayushi Karanwal",r:"B2B SaaS revenue and GTM operator | 7+ years in sales, GTM and growth",t:"Sales",l:"India",img:"assets/advisors/aayushi-karanwal.jpg",u:"https://www.linkedin.com/in/aayushikaranwal/"},
 {n:"Rimsha Hussain",r:"Founder, Pitch and Placed | People and talent leader, ex-TurboHire and Hotstar",t:"Hiring and people",l:"Mumbai, India",img:"assets/advisors/rimsha-hussain.jpg",u:"https://www.linkedin.com/in/rimsha-h-30j961"},
-{n:"Amit Mishra",r:"Co-founder and Chief Product and Growth Officer, Evolvable.ai | Managing Director, XTEK AI Engineering",t:"Product-market fit",l:"Dubai, UAE",img:"assets/advisors/amit-mishra.jpg",u:"https://www.linkedin.com/in/amit-mish/"}];
+{n:"Amit Mishra",r:"Co-founder and Chief Product and Growth Officer, Evolvable.ai | Managing Director, XTEK AI Engineering",t:"Product-market fit",l:"Dubai, UAE",img:"assets/advisors/amit-mishra.jpg",u:"https://www.linkedin.com/in/amit-mish/"},
+{n:"Sandeep Singh",r:"Fractional CMO | Head of Brand Marketing, Leeford Healthcare | Ex-McDonald’s, Tupperware, More Retail",t:"Brand and marketing",l:"Greater Delhi Area",img:"assets/advisors/sandeep-singh.jpg",u:"https://www.linkedin.com/in/sandeepsinghhere/"}];
 var rl=document.getElementById('rail');
-rl.innerHTML=EXPERTS.map(function(e){return "<article class='ad'><div class='ap'><img src='"+e.img+"' alt='"+e.n+"'></div><div class='ab'><span class='tp'>"+e.t+"</span><h3>"+e.n+"<i>✓</i></h3><p class='rr'>"+e.r+"</p><div class='lo'>"+e.l+"</div><a class='li' href='"+e.u+"' target='_blank' rel='noopener noreferrer' aria-label='"+e.n+" on LinkedIn'><b>in</b>View on LinkedIn</a></div></article>"}).join('');
+function xcard(e){return "<article class='xc'><div class='xp'><img src='"+e.img+"' alt='"+e.n+"'></div><span class='tp'>"+e.t+"</span><h3>"+e.n+"<i>✓</i></h3><p class='rr'>"+e.r+"</p><div class='lo'>"+e.l+"</div>"+(e.u?"<a class='li' href='"+e.u+"' target='_blank' rel='noopener noreferrer' aria-label='"+e.n+" on LinkedIn'><b>in</b>View on LinkedIn</a>":"")+"</article>"}
+var MORE="<article class='xc more'><b>More experts joining soon</b><p class='rr'>Built, priced, hired or launched? Help another founder.</p><a class='btn dark' href='#waitlist' data-role='x'>I can help others</a></article>";
+function xrow(l,c,x){var h=l.map(xcard).join('')+(x||'');return "<div class='xr "+c+"'><div class='xt'>"+h+h+h+h+"</div></div>"}
+rl.innerHTML=xrow(EXPERTS,'a',MORE);
 document.getElementById('nx').onclick=function(){rl.scrollBy({left:324})};
 document.getElementById('pv').onclick=function(){rl.scrollBy({left:-324})};
 var RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -25,10 +30,10 @@ var ws=mfEl.children;
 function cl(x){return Math.max(0,Math.min(1,x))}
 function fx(){var H=innerHeight,r=mfEl.getBoundingClientRect(),n=ws.length,p=RM?1:cl((H*.85-r.top)/(r.height+H*.25));for(var i=0;i<n;i++)ws[i].classList.toggle('on',i<p*n*1.02);}
 addEventListener('scroll',fx,{passive:true});addEventListener('resize',fx);fx();
-var MQ=[['Go-to-market',1,'How do we take our product to market in a new region?'],['First enterprise deal',3,'We’re chasing our first enterprise deal. Where do we start?'],['MVP and product',0,'What should our MVP include, and what can we leave out?'],['AI strategy',2,'Where does AI actually help our business, and where doesn’t it?'],['Hiring and people',4,'Who should we hire first, and how do we build the team?'],['Product-market fit',5,'How do we know if we have product-market fit?'],['Entering the GCC',1,'We’re considering the GCC. What do we need to know before entering?']];
+var MQ=[['Go-to-market',1,'How do we take our product to market in a new region?'],['First enterprise deal',3,'We’re chasing our first enterprise deal. Where do we start?'],['MVP and product',0,'What should our MVP include, and what can we leave out?'],['AI strategy',2,'Where does AI actually help our business, and where doesn’t it?'],['Hiring and people',4,'Who should we hire first, and how do we build the team?'],['Product-market fit',5,'How do we know if we have product-market fit?'],['Brand and marketing',6,'How do we build a brand people remember?'],['Entering the GCC',1,'We’re considering the GCC. What do we need to know before entering?']];
 var mc=document.getElementById('mc'),mo=document.getElementById('mo'),mtm;
 mc.innerHTML=MQ.map(function(m,i){return '<button type="button" aria-pressed="false" data-i="'+i+'">'+m[0]+'</button>'}).join('');
-var NP=[[200,46],[318,92],[318,188],[200,234],[82,188],[82,92]];
+var NP=[[200,44],[302,80],[327,161],[256,226],[144,226],[73,161],[98,80]];
 function net(){var s='<svg class="mn" viewBox="0 0 400 280" aria-hidden="true"><defs>',i,n=NP.length;for(i=0;i<n;i++)s+='<clipPath id="mcp'+i+'"><circle cx="'+NP[i][0]+'" cy="'+NP[i][1]+'" r="38"/></clipPath>';s+='</defs>';
 for(i=0;i<n;i++)s+='<path class="fl mf'+i+'" d="M'+NP[i][0]+' '+NP[i][1]+'Q'+((NP[i][0]+200)/2+(i%2?14:-14))+' '+((NP[i][1]+140)/2)+' 200 140"/>';
 s+='<circle class="ring" cx="200" cy="140" r="30"/><circle cx="200" cy="140" r="30" fill="#1B1B1F"/><path d="M200 118Q203 137 222 140Q203 143 200 162Q197 143 178 140Q197 137 200 118Z" fill="#A6E24B"/>';
