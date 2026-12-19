@@ -37,12 +37,13 @@ Netlify and Vercel also work: drag the folder in, no settings needed.
 
 ## Waitlist database (Neon Postgres on Vercel)
 
-The waitlist forms POST to `/api/waitlist` (`api/waitlist.js`), a Vercel serverless function that saves each sign-up to Postgres using the `DATABASE_URL` environment variable.
+Both waitlist forms (the hero and the one near the bottom) ask only for a **LinkedIn profile URL** and whether the person is a **founder** or wants to **help others** (stored as `advisor`). Everything else is read from the LinkedIn profile. They POST to `/api/waitlist` (`api/waitlist.js`), a Vercel serverless function that saves the sign-up using the `DATABASE_URL` environment variable.
 
 - **Setup:** connect your Neon database to the Vercel project (Storage / Integrations). That adds `DATABASE_URL`. Make sure it is enabled for Production and Preview, then redeploy.
-- **Table:** on the first request the function runs `CREATE TABLE IF NOT EXISTS waitlist (...)` and creates a unique index, so no manual setup is needed.
-- **Columns:** `id`, `role` (`founder` or `advisor`), `name`, `email`, `details` (JSON with the extra answers), `created_at`.
-- **Duplicates:** the same email can sign up once per role. Repeats are ignored and the person sees "You're already on the list."
+- **Table:** on the first request the function creates `waitlist` if it does not exist and migrates an older version of the table (the earlier name/email layout) automatically. Old rows are kept; their `linkedin_url` is empty.
+- **Columns:** `id`, `role` (`founder` or `advisor`), `linkedin_url` (normalised to `https://www.linkedin.com/in/<handle>`), `created_at`.
+- **Duplicates:** the same LinkedIn profile can sign up once per role. Repeats are ignored and the person sees "You're already on the list."
+- **Validation:** the link must be a linkedin.com/in/... profile. Pasting without `https://` or `www` works.
 - **View entries:** in the Neon SQL editor run `SELECT * FROM waitlist ORDER BY created_at DESC;`
 - **Local testing:** `npm install`, `vercel env pull .env.local`, then `vercel dev`. Opening `index.html` directly cannot reach the API.
 - **Spam:** a hidden honeypot field filters simple bots. For heavy traffic, add rate limiting or a captcha.

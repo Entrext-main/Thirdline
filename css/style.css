@@ -438,6 +438,25 @@ body{overflow-x:clip}
 .xc.more .btn{align-self:flex-start;margin-top:6px}
 @media (max-width:900px){.xc{width:250px;margin-right:16px}.xt{animation-duration:70s}.xr.b .xt{animation-duration:95s}}
 @media (prefers-reduced-motion:reduce){.rail{overflow-x:auto}.xr{overflow-x:auto}}
-
+.hf{max-width:580px}
+.hr{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.hr label{position:relative;cursor:pointer}
+.hr input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.hr span{display:inline-block;padding:9px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;font:600 14px var(--b);transition:background .25s,color .25s}
+.hr input:checked+span{background:#fff;color:var(--ink);border-color:#fff;text-shadow:none}
+.hr input:focus-visible+span{outline:3px solid var(--lime);outline-offset:2px}
+.hrow{display:flex;gap:12px;align-items:stretch}
+.hrow input[name=linkedin]{flex:1 1 auto;min-width:0;height:56px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:#fff;color:var(--ink);padding:0 24px;font:400 16px var(--b)}
+.hrow input[name=linkedin]::placeholder{color:#7a7d85}
+.hrow input[name=linkedin]:focus{outline:3px solid var(--lime);outline-offset:2px}
+.hrow .btn{height:56px;padding:0 28px;white-space:nowrap}
+.hpr{display:flex;align-items:center;gap:14px;margin-top:18px;font-size:14px;color:#d6d9d0}
+.av{display:flex;flex:none}
+.av img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:2px solid #fff;margin-left:-10px;background:#ddd}
+.av img:first-child{margin-left:0}
+.hk{min-height:1.4em;margin:12px 0 0;font-weight:600;color:var(--lime);max-width:none}
+.hk.err{color:#ffc2c2}
+.hint{font-size:13px;color:var(--mut);margin:0;max-width:none}
 .hp-f{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 #ok.err:not(:empty){background:#FDE8E8;color:#A12626}
+@media (max-width:900px){.hrow{flex-direction:column}.hrow input[name=linkedin],.hrow .btn{width:100%}.hpr{font-size:13px;margin-top:14px}.hr{margin-bottom:10px}}

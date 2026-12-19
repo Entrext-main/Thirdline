@@ -1,7 +1,12 @@
 var seg=document.querySelector('.seg'),okEl=document.getElementById('ok');
 seg.querySelectorAll('button').forEach(function(b){b.onclick=function(){seg.dataset.v=b.dataset.r;seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',x===b)});document.querySelectorAll('.wf').forEach(function(f){f.classList.toggle('on',f.dataset.r===b.dataset.r)});okEl.textContent=''}});
-document.querySelectorAll('.wf').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var btn=f.querySelector('button[type=submit]'),data={role:f.dataset.r==='f'?'founder':'advisor'};new FormData(f).forEach(function(v,k){data[k]=v});btn.disabled=true;okEl.className='';okEl.textContent='Saving…';
-fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json().catch(function(){return{}}).then(function(b){if(!r.ok)throw new Error(b.error||'Could not save right now. Please try again.');return b})}).then(function(b){okEl.textContent=b.duplicate?'It’s a deal. You’re already on the list.':(data.role==='founder'?'It’s a deal. You’re on the founder waitlist.':'It’s a deal. You’re on the advisor waitlist.');f.reset()}).catch(function(err){okEl.textContent=err.message||'Could not save right now. Please try again.';okEl.className='err'}).then(function(){btn.disabled=false})})});
+function sendWL(d){return fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().catch(function(){return{}}).then(function(b){if(!r.ok)throw new Error(b.error||'Could not save right now. Please try again.');return b})})}
+function wl(f,role,out){f.addEventListener('submit',function(e){e.preventDefault();var btn=f.querySelector('button[type=submit]'),link=f.elements.linkedin.value.trim(),d={role:role(),linkedin:link,website:f.elements.website.value};out.classList.remove('err');
+if(!/linkedin\.com\/in\/[^\/?#\s]+/i.test(link)){out.textContent='Please paste your LinkedIn profile link, like linkedin.com/in/yourname.';out.classList.add('err');return}
+btn.disabled=true;out.textContent='Saving…';
+sendWL(d).then(function(b){out.textContent=b.duplicate?'It’s a deal. You’re already on the list.':(d.role==='founder'?'It’s a deal. You’re on the founder waitlist.':'It’s a deal. You’re on the expert waitlist.');f.reset()}).catch(function(err){out.textContent=err.message||'Could not save right now. Please try again.';out.classList.add('err')}).then(function(){btn.disabled=false})})}
+var hf=document.getElementById('hf');wl(hf,function(){return hf.querySelector('input[name=role]:checked').value},document.getElementById('hok'));
+document.querySelectorAll('.wf').forEach(function(f){wl(f,function(){return f.dataset.r==='f'?'founder':'advisor'},okEl)});
 var v=document.getElementById('v'),b=document.getElementById('pp');
 function st(p){b.textContent=p?'▶':'❚❚';b.setAttribute('aria-label',p?'Play background video':'Pause background video')}
 b.addEventListener('click',function(){if(v.paused){v.play();st(false)}else{v.pause();st(true)}});
@@ -71,4 +76,5 @@ pb.onclick=function(){playing=!playing;pb.textContent=playing?'❚❚':'▶';pb.
 if(RM)pb.textContent='▶';
 if('IntersectionObserver' in window){new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis){go(cur)}else{clearTimeout(tm);clearInterval(ci)}},{threshold:.35}).observe(dm)}else{vis=true;run()}
 })();
+document.getElementById('hav').innerHTML=[0,1,2,3].map(function(i){return '<img src="'+EXPERTS[i].img+'" alt="">'}).join('');
 var pg=document.getElementById('pg');addEventListener('scroll',function(){var h=document.documentElement;pg.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
